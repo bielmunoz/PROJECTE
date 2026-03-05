@@ -1,0 +1,143 @@
+/* 1. CONFIGURACIÓ DE L'ENTORN (FOSCOR TOTAL) */
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden; /* Prohibit l'scroll lateral i vertical */
+  background-color: #050a05; /* Negre bosc */
+  background: radial-gradient(circle, #0f1a0f 0%, #020502 100%);
+  font-family: 'Palatino', 'Georgia', serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* 2. EL TAULER DEL JOC (STAGE) */
+#stage {
+  width: 95vw;
+  max-width: 750px;
+  height: 95vh;
+  background-color: #1a241a; /* Verd fosc mineral */
+  border: 4px solid #3d2b1f; /* Vora color fusta fosca */
+  border-radius: 8px;
+  box-shadow: 0 0 60px rgba(0,0,0,0.9), inset 0 0 20px rgba(0,0,0,0.5);
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  box-sizing: border-box;
+  position: relative;
+}
+
+/* 3. TÍTOL ESTIL LLEGENDARI */
+h1 {
+  margin: 0 0 10px 0;
+  text-align: center;
+  color: #c5d1c5;
+  font-size: 1.5rem;
+  text-transform: uppercase;
+  letter-spacing: 5px;
+  text-shadow: 2px 2px 4px #000;
+  border-bottom: 1px solid #3a4d3a;
+  padding-bottom: 10px;
+}
+
+/* 4. LA FINESTRA AL MÓN (IMATGE) */
+img {
+  display: block;
+  margin: 0 auto;
+  max-height: 35%; /* Controla que la imatge no robi espai al text */
+  width: auto;
+  border: 3px solid #2d3d2d;
+  border-radius: 4px;
+  box-shadow: 0 0 15px rgba(0,0,0,0.8);
+  filter: sepia(0.3) contrast(1.1); /* To antic i dramàtic */
+}
+
+/* 5. EL PERGAMÍ DE MISSATGES (OUTPUT) */
+#output {
+  flex-grow: 1; /* Omple tot l'espai central disponible */
+  overflow-y: auto;
+  margin: 15px 0;
+  padding: 20px;
+  background: #0d120d; /* Fons d'escriptura fosc */
+  border: 1px solid #2d382d;
+  border-radius: 4px;
+  color: #a4bfa4; /* Verd suau per no cansar la vista */
+  font-size: 1.1rem;
+  line-height: 1.6;
+  box-shadow: inset 0 0 10px #000;
+}
+
+/* 6. DISSENY DELS ÍTEMS I MONEDES (MÉS VISUALS) */
+#output strong {
+  color: #e6b800; /* Daurat vell */
+  background: rgba(230, 184, 0, 0.1);
+  padding: 2px 8px;
+  border-radius: 3px;
+  border: 1px solid #5c4a00;
+  font-family: 'Courier New', monospace; /* Estil inventari clàssic */
+  text-shadow: 1px 1px 1px #000;
+}
+
+/* 7. MISSATGES DE SISTEMA O ADVERTIMENTS */
+#output em {
+  color: #6a8c6a;
+  font-style: italic;
+  display: block;
+  margin-top: 15px;
+  border-left: 2px solid #3a4d3a;
+  padding-left: 10px;
+}
+
+/* 8. ZONA DE COMANDAMENTS (CONSOLA) */
+input {
+  width: 78%;
+  padding: 15px;
+  background: #080c08;
+  border: 2px solid #2d382d;
+  border-radius: 4px;
+  color: #c5d1c5;
+  font-size: 1rem;
+  outline: none;
+  font-family: inherit;
+}
+
+input:focus {
+  border-color: #4e664e;
+  box-shadow: 0 0 5px rgba(78, 102, 78, 0.5);
+}
+
+button {
+  width: 20%;
+  padding: 15px;
+  background-color: #2d3d2d;
+  color: #c5d1c5;
+  border: 1px solid #3d4d3d;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: bold;
+  text-transform: uppercase;
+  float: right;
+  transition: all 0.2s ease;
+}
+
+button:hover {
+  background-color: #3e523e;
+  color: #ffffff;
+  box-shadow: 0 0 10px rgba(255,255,255,0.1);
+}
+
+/* BARRA DE DESPLAÇAMENT PERSONALITZADA (ESTIL MEDIEVAL) */
+#output::-webkit-scrollbar {
+  width: 8px;
+}
+#output::-webkit-scrollbar-track {
+  background: #080c08;
+}
+#output::-webkit-scrollbar-thumb {
+  background: #2d3d2d;
+  border-radius: 10px;
+}
+#output::-webkit-scrollbar-thumb:hover {
+  background: #3e523e;
+}

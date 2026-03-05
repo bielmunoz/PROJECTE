@@ -1,0 +1,539 @@
+<!doctype html>
+<title>The Forest of Lyrica</title>
+<link rel="stylesheet" href="Lyrica.css">
+
+<div id="stage">
+  <h1>The Forest of Lyrica</h1>
+  <img src="" width="300" height="267">
+  <p id="output"></p>
+  <input id="input" type="text" placeholder="Introdueix la teva acció..."> 
+  <button>enter</button>
+</div>
+
+<script>
+var map = [];
+map[0] = "Un antic castell de pedra.";
+map[1] = "Un pou profund.";
+map[2] = "Un clar de sol.";
+map[3] = "Un drac adormit";
+map[4] = "Un camí estret";
+map[5] = "Una antiga porta";
+map[6] = "La riba d'un riu";
+map[7] = "Un banc de fusta solitari.";
+map[8] = "Una casa de camp aïllada. Es sent una música lleu des de dins.";
+map[9] = "Una piràmide misteriosa que sembka d'un altre món."
+map[10] = "Un pont!! Una serp gegant no deixa agafar les monedes";
+map[11] = "La Casa Encantada del Mag. Es veuen espurnes blaves a la finestra."; // Mag
+map[12] = "L'entrada principal a les terres del bosc.";
+map[13] = "Una estació de tren, nova però abandonada";
+map[14] = "Una casa abandonada amb les finestres trencades.";
+map[15] = "Un terreny cremat de fa molts anys. Només hi ha cendra.";
+map[16] = "Un prat de flors silvestres de mil colors.";
+map[17] = "Una muntanya escarpada que toca els núvols.";
+map[18] = "Un búnquer de formigó mig enterrat. Hi ha un Cavaller fora."; // Cavaller
+map[19] = "Un pantà tòxic amb bombolles de gas pudent.";
+map[20] = "Ruïnes antigues d'una civilització oblidada.";
+map[21] = "Un penya-segat perillós. El vent bufa amb força.";
+map[22] = "Una cascada impressionant que cau en un llac blau.";
+map[23] = "Una casa de l'arbre construïda amb fusta de cedre.";
+map[24] = "Un estany buit ple de fang sec.";
+
+var images = [];
+images[0] = "keep.png";
+images[1] = "well.png";
+images[2] = "glade.png";
+images[3] = "dragon.png";
+images[4] = "path.png";
+images[5] = "gate.png";
+images[6] = "river.png";
+images[7] = "bench.png";
+images[8] = "cottage.png";
+images[9] = "piramide.png";
+images[10] = "pont.png";
+images[11] = "casa_mag.png";
+images[12] = "entrada.png";
+images[13] = "tren.png";
+images[14] = "casa_aband.png";
+images[15] = "cremat.png";
+images[16] = "flors.png";
+images[17] = "muntanya.png";
+images[18] = "bunker.png";
+images[19] = "panta.png";
+images[20] = "ruines.png";
+images[21] = "penyasegat.png";
+images[22] = "cascada.png";
+images[23] = "casa_arbre.png";
+images[24] = "estany.png";
+
+
+var blockedPathMessages = [];
+
+blockedPathMessages[1] = "No pots anar per aquí.";
+blockedPathMessages[2] = "No pots anar per aquí.";
+blockedPathMessages[3] = "No pots anar per aquí.";
+blockedPathMessages[4] = "No pots anar per aquí.";
+blockedPathMessages[5] = "No pots anar per aquí.";
+blockedPathMessages[6] = "No pots anar per aquí.";
+blockedPathMessages[7] = "No pots anar per aquí.";
+blockedPathMessages[8] = "No pots anar per aquí.";
+blockedPathMessages[9] = "No pots anar per aquí.";
+blockedPathMessages[10] = "No pots anar per aquí.";
+blockedPathMessages[11] ="No pots anar per aquí.";
+blockedPathMessages[12] = "No pots anar per aquí.";
+blockedPathMessages[13] = "No pots anar per aquí.";
+blockedPathMessages[14] = "No pots anar per aquí.";
+blockedPathMessages[15] = "No pots anar per aquí.";
+blockedPathMessages[16] = "No pots anar per aquí.";
+blockedPathMessages[17] = "No pots anar per aquí.";
+blockedPathMessages[18] = "No pots anar per aquí.";
+blockedPathMessages[19] = "No pots anar per aquí.";
+blockedPathMessages[20] = "No pots anar per aquí.";
+blockedPathMessages[21] = "No pots anar per aquí.";
+blockedPathMessages[22] = "No pots anar per aquí.";
+blockedPathMessages[23] = "No pots anar per aquí.";
+blockedPathMessages[24] = "No pots anar per aquí.";
+
+
+//items del joc
+var items = ["pedra"];
+var itemLocations = [6];
+var itemsIknow = ["flauta", "pedra", "espasa_vella", "espasa_afilada"];
+var item = "";
+
+items.push("monedes");
+itemLocations.push(10);
+itemsIknow.push("monedes")
+
+
+//Motxilla on el jugador porta els items
+var backpack = [];
+
+//Lloc on comença el jugador
+var mapLocation = 12;
+
+var diners = 0;
+var serpHipnotitzada = false;
+var jocAcabat = false;
+
+//Variable que guardarà el que tu escriguis
+var playersInput = "";
+
+var gameMessage = "";
+
+//Comptador de vegades que passem per la cassella 3
+var visitesDrac = 0;
+
+//Accions del joc
+var actionsIKnow = ["nord", "oest", "est", "sud", "agafar", "usar", "tirar", "ajuda", "intercanviar", "parlar"];
+var action ="";
+
+//És el que ens ajunta l'HTML i JavaScript
+var output = document.querySelector("#output");
+var input = document.querySelector("#input");
+var button = document.querySelector("button");
+var image = document.querySelector("img");
+
+//És l'enter per entrar el text
+button.style.cursor = "pointer";
+button.addEventListener("click", clickHandler, false);
+window.addEventListener("keydown", keydownHandler, false);
+
+function keydownHandler(event) {
+  if (event.key === "Enter") {
+    playGame();
+  }
+}
+
+//Primer missatge que veus quan obres el joc
+output.innerHTML = map[mapLocation];
+
+//T'ensenya on apareixes quan obres el joc
+render();
+
+
+function clickHandler()
+{
+  playGame();
+}
+
+function playGame()
+{
+  //Si el joc ha acabat, sortim de la funció i no fem res
+  if (jocAcabat === true) {
+    return;
+  }
+
+  //Té el text escrit del jugador i la converteix a minúscules.
+  playersInput = input.value;
+  playersInput = playersInput.toLowerCase();
+
+  //Reset de les variables, pk no quedi guardada de la jugada anterior. 
+  gameMessage = "";
+  action = "";
+  item = "";
+  
+  //Aqui llegeix l'acció del jugador
+  for(i=0; i < actionsIKnow.length; i++)
+  {
+    if(playersInput.indexOf(actionsIKnow[i]) !== -1)
+    {
+        action = actionsIKnow[i];
+        break;
+    }
+  }
+  //Llegeix els items per saber que té el jugador
+  for(i=0; i <itemsIknow.length; i++)
+  {
+    if(playersInput.indexOf(itemsIknow[i]) !== -1)
+    {
+        item = itemsIknow[i];
+        break;
+    }
+  }
+
+  //Després del l'acció, per saber quina acció esta fent el jugador
+  switch(action)
+  {
+    case "nord":
+      if (mapLocation >= 5)
+      {
+          mapLocation -= 5;
+      }
+      else
+      {
+        gameMessage = blockedPathMessages[mapLocation];
+      }
+      break;
+    case "est":
+      if (mapLocation % 5 != 4)
+      {
+        mapLocation += 1;
+      }
+      else
+      {
+        gameMessage = blockedPathMessages[mapLocation];
+      }
+      break;
+    case "oest":
+      if (mapLocation % 5 !== 0)
+      {
+        mapLocation -= 1; 
+      }
+      else
+      {
+        gameMessage = blockedPathMessages[mapLocation];
+      }
+      break;
+
+    case "sud":
+      if (mapLocation < 20)
+      {
+          mapLocation += 5;
+      }
+      else
+      {
+        gameMessage = blockedPathMessages[mapLocation];
+      }
+      break;
+
+    case "agafar":
+      takeItem();
+      break;
+
+    case "tirar":
+      dropItem();
+      break;
+    
+    case "usar":
+      useItem();
+      break;
+
+    case "parlar":
+      if (mapLocation === 18) {
+        // 1. Mirem si ja té l'espasa
+        if (backpack.indexOf("espasa_vella") === -1 && backpack.indexOf("espasa afilada") === -1) {
+          
+          gameMessage = "El Cavaller t'observa: 'El bosc de Lyrica està en perill i tu sembles l'escollit. Agafa aquesta ESPASA VELLA.'";    
+          gameMessage += "<br><em>Però compte!</em><em>'està rovellada. Hauries de buscar la manera de afilar-la.'</em>";
+      
+          backpack.push("espasa_vella");
+        } 
+        else {
+          gameMessage = "El Cavaller diu: 'Ja t'he donat tot el que necessites. Ara corre, enderroca al drac i salva Lyrica!'";
+        } 
+      } 
+      else {
+        gameMessage = "Parles sol, però ningú et respon aquí.";
+      }
+      break;
+      
+    case "ajuda":
+        if(mapLocation === 1){
+        gameMessage = "Aquest podria ser un bon moment per utilitzar la pedra.";
+        }
+      else if (mapLocation === 6){
+        gameMessage = "La pedra podria ser útil més endavant.";
+        }
+      else if (mapLocation === 10 && serpHipnotitzada === false){
+        gameMessage = "La serp no et deixa passar. Has provat de tocar-li una melodia?";
+        }
+      else if (mapLocation === 11){
+        gameMessage = "El Mag pot afilar la teva espasa, però recorda que la màgia no és gratis.";
+        }
+      else if (mapLocation === 18){
+        gameMessage = "Parla amb el Cavaller, ell sap com salvar Lyrica.";
+        }
+      else if (mapLocation === 3){
+        gameMessage = "No et quedis aquí mirant! Si tens l'espasa afilada, USA-LA!";
+        }   
+      else{
+        gameMessage = "Explora el bosc. Busca objectes per interactuar.";
+      }
+    break;
+    
+    case "intercanviar":
+        if (mapLocation === 11) {
+          var indexEspasa = backpack.indexOf("espasa_vella");
+
+          if (indexEspasa === -1) {
+            gameMessage = "El Mag et mira fixament: 'No tens cap espasa que pogui afilar."
+          }
+          else if (diners < 50) {
+            gameMessage = "El Mag diu que no amb el cap: 'Afilar una espasa màgica costa 50 monedes. Torna quan tinguis les monedes necessaries."; 
+          }
+          else {
+            diners -= 50;
+            backpack.splice(indexEspasa, 1);
+            backpack.push("espasa_afilada");     
+
+            gameMessage ="El Mag fa un encanteri. La teva espasa brilla amb una llum blava. Ara és una ESPASA AFILADA!";
+          }
+         } else {
+            gameMessage = "Aquí no hi ha ningú amb qui intercanviar res.";
+          }
+        break;
+        
+
+
+      //es per quan no existeix l'acció o item
+  default:
+      gameMessage = "No entenc això.";
+  }
+
+  if (mapLocation === 3 && jocAcabat === false) {
+    visitesDrac++;
+
+      if (visitesDrac === 1) {
+        gameMessage = "El drac obre un ull i bofega foc. Sembla que es desperta... Fuig!"
+      }
+      else if (visitesDrac === 2) {
+
+        if (backpack.indexOf("espasa_afilada") !== -1) {
+        gameMessage = "El drac s'ha despertat! Tens l'ESPASA AFILADA a la motxilla. Fes-la servir ARA o moriràs!";
+        
+      } else {
+        
+        gameMessage = "HAS ENTRAT SENSE L'ESPASA! El drac s'ha despertat i t'ha matat. HAS PERDUT.";
+        jocAcabat = true;
+        // Reiniciem el joc
+        button.disablet = true;
+        input.disabled = true;
+        
+        }
+      }
+  }
+
+  //és la funció que actualitza la pantalla
+  render();
+}
+
+function takeItem(){
+  var itemIndexNumber = items.indexOf(item);
+
+  if (itemIndexNumber !== -1 && itemLocations[itemIndexNumber] === mapLocation)
+  {
+      if (mapLocation === 10 && item === "monedes" && serpHipnotitzada === false) {
+        gameMessage = "La serp et vol atacar! No pots agafar les monedes si no la distreus primer.";
+      }
+      else {
+        if (item === "monedes") {
+          diners += 50;
+          gameMessage = "Has agafat les monedes de la serp! Tens 50 monedes més.";
+
+      } else if (item === "pedra")
+      {
+        diners +=10;
+        gameMessage = "Has agafat la pedra i has trobat 10 monedes!";
+        backpack.push(item);
+      }
+      else if (item === "flauta")
+      {
+        diners +=10;
+        gameMessage = "Has agafat la flauta i has trobat 10 monedes!";
+        backpack.push(item);
+      }
+      else {
+        gameMessage = "Has agafat: " + item;
+        backpack.push(item);
+      }
+
+      //El treiem del món
+      items.splice(itemIndexNumber, 1);
+      itemLocations.splice(itemIndexNumber,1);
+
+
+      console.log("backpack items : " + backpack);
+      console.log("Diners:" + diners)
+    }
+  } else {
+      gameMessage = "No ho pots fer.";
+  }
+  render();
+}
+
+function dropItem(){
+  var backpackIndexNumber = backpack.indexOf(item);
+
+  if(backpack.length !== 0)
+  {
+    if(backpackIndexNumber !== -1) {
+      items.push(backpack[backpackIndexNumber]);
+      itemLocations.push(mapLocation);
+
+      backpack.splice(backpackIndexNumber, 1);
+
+      //Only for testing purposes
+      console.log("world Items : " + items);
+      console.log("backpack items : " + backpack);
+    }
+    else
+    {
+        gameMessage = "No ho pots fer.";
+    }
+  }
+  else{
+    gameMessage = ("No portes res.");
+  }
+}
+
+function useItem(){
+  var backpackIndexNumber = backpack.indexOf(item);
+
+  if(backpackIndexNumber === -1)
+  {
+    gameMessage = "No ho portes."
+  }
+  else {
+    switch(item)
+    {
+      case "flauta":
+
+      if (mapLocation === 10){
+        serpHipnotitzada = true;
+        gameMessage = "La serp està hipnotitzada! Ara ja pots agafar les monedes."
+
+      } else if (mapLocation === 8) {
+      gameMessage = "Una música preciosa omple l'aire.";
+      gameMessage += "Un vell home encorbat surt a fora "
+      gameMessage += "i et lliura una espasa";
+
+      //Afegeixes l'espasa al joc
+      items.push("espasa");
+      itemLocations.push(8);
+      }
+      else {
+        gameMessage = "Intentes tocar la flauta però aquí no fa cap so.";
+      }
+      break;
+
+      case "pedra":
+        if(mapLocation === 1)
+        {
+          gameMessage = "Deixes caure la pedra al pou.";
+          gameMessage += "Apareix una flauta màgica!";
+          
+          backpack.splice(backpackIndexNumber, 1);
+
+          //TODO: Add the flute to the world
+          items.push("flauta");
+          itemLocations.push(1);
+        }
+        else
+        {
+           gameMessage = "Ensopegues amb la pedra a la butxaca.";
+        }
+      break;
+
+      case "espasa_afilada":
+        if(mapLocation === 3)
+        {
+          gameMessage = "<h1>HAS GUANYAT!</h1>";
+          gameMessage += "<br><strong>Has salvat el bosc de Lyrica!<strong>";
+
+          jocAcabat = true;
+          button.disabled = true;
+          input.disabled = true;
+          //TODO Block player's controls
+          button.removeEventListener("click", clickHandler);
+          window.removeEventListener('keydown', keydownHandler, false);
+        }
+        else
+        {
+           gameMessage = "Remenes l'espasa sense ganes.";
+        }
+      break;
+
+      case "espasa_afilada":
+        if (mapLocation === 3) {
+          gameMessage = "FES SERVIR L'ESPASA!"
+          gameMessage += "<br><strong>HAS GUANYAT EL JOC!</strong> El bosc de Lyrica torna a estar segur.";
+
+          //Bloquegem perque el jugador no pogui fer res
+          button.removeEventListener("click", clickHandler);
+          window.removeEventListener("keydown", keydownHandler);
+          input.disabled = true;
+        }
+        else {
+          gameMessage = "Remenes l'espasa a l'aire, però auí no hi ha ningú per lluitar.";
+        }
+        break;
+    }
+  }
+}
+
+function render()
+{
+  //Actualitza el text i la imatge
+  output.innerHTML = map[mapLocation];
+  image.src = "../images/" + images[mapLocation];
+
+  //Mostra els diners
+  output.innerHTML += "<br><strong>Diners:</strong> " + diners;
+
+  //Mostra la Motxilla
+  if (backpack != 0) {
+      output.innerHTML += "<br><strong>Motxilla:</strong> " + backpack.join(", ");
+  } else {
+    output.innerHTML += "<br><strong>Motxilla:</strong> ";
+  }
+
+  //el joc mira si hi ha coses a terra en la casella on acabem d'arribar
+  for (var i=0; i < itemLocations.length; i++)
+  {
+    if (mapLocation === itemLocations[i]) {
+      if (items[i] === "monedes") {
+        output.innerHTML += "<br> Hi ha <strong>monedes</strong> aquí";
+      } else {
+      output.innerHTML += "<br>Hi ha una <strong>" + items[i] + "</strong> aquí.";
+      }
+    }
+  }
+
+  ////Afegeix al final de tot el missatge de text que s'ha generat a la funció playGame(ho pots fer, no ho pots fer)
+  output.innerHTML += "<br><em>" + gameMessage + "</em>";
+
+  
+
+
+}
+</script>
